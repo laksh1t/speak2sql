@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.db
+*.sqlite3
+
+# Node / Vite
+node_modules/
+frontend/dist/
+.npm
+npm-debug.log*
+
+# Testing & Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & Secrets
+.env
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
