@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -7,6 +8,27 @@ BASE_DIR = Path(__file__).resolve().parent
 
 class Settings(BaseSettings):
     APP_NAME: str = "speak2sql"
+
+    DATABASE_URL: str = Field(default="", description="Main PostgreSQL connection URL")
+    ENABLE_DB_CONNECT: bool = Field(
+        default=True, description="Allow users to connect to their own PostgreSQL database"
+    )
+    ALLOW_SERVER_DEFAULT_DB: bool = Field(
+        default=False, description="Allow /api/db/connect with an empty payload to use DATABASE_URL"
+    )
+    SESSION_TTL_SECONDS: int = Field(
+        default=3600, description="Lifetime of an uploaded-schema or database session"
+    )
+    SESSION_SWEEP_INTERVAL_SECONDS: int = Field(
+        default=60, description="Interval for the background session expiry sweep"
+    )
+    MAX_SESSIONS: int = Field(default=100, description="Maximum number of concurrent sessions")
+    INCLUDE_SAMPLE_VALUES: bool = Field(
+        default=False, description="Sample column values during introspection (expensive)"
+    )
+    INTERNAL_TIMEOUT_MS: int = Field(
+        default=30000, description="Statement timeout for internal metadata queries"
+    )
 
     model_config = SettingsConfigDict(
         env_file=[str(BASE_DIR / ".env"), str(BASE_DIR.parent / ".env")],
