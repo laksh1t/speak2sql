@@ -23,6 +23,12 @@ class Settings(BaseSettings):
         default=60, description="Interval for the background session expiry sweep"
     )
     MAX_SESSIONS: int = Field(default=100, description="Maximum number of concurrent sessions")
+    MAX_DDL_BYTES: int = Field(
+        default=1_000_000, description="Maximum accepted DDL upload size in bytes"
+    )
+    MAX_DDL_TABLES: int = Field(
+        default=200, description="Maximum number of tables parsed from uploaded DDL"
+    )
     INCLUDE_SAMPLE_VALUES: bool = Field(
         default=False, description="Sample column values during introspection (expensive)"
     )
