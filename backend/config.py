@@ -9,6 +9,13 @@ BASE_DIR = Path(__file__).resolve().parent
 class Settings(BaseSettings):
     APP_NAME: str = "speak2sql"
 
+    GROQ_API_KEY: str = Field(default="", description="Groq API key for the LLM")
+    GROQ_MODEL: str = Field(default="openai/gpt-oss-120b", description="LLM model name on Groq")
+    GROQ_BASE_URL: str = Field(
+        default="https://api.groq.com/openai/v1",
+        description="Groq OpenAI-compatible API base URL",
+    )
+
     DATABASE_URL: str = Field(default="", description="Main PostgreSQL connection URL")
     ENABLE_DB_CONNECT: bool = Field(
         default=True, description="Allow users to connect to their own PostgreSQL database"

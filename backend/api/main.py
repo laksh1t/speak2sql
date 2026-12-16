@@ -11,6 +11,8 @@ from starlette.concurrency import run_in_threadpool
 
 from config import settings
 from db.executor import QueryExecutor
+from workflow.agents import LLMUnavailableError
+from workflow.graph import QueryService
 from workflow.retriever import SchemaRetriever
 from workflow.schema_source import (
     FromDatabase,
@@ -55,6 +57,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+class QueryRequest(BaseModel):
+    question: str = Field(..., description="Natural language analytical query")
+    session_id: str = Field(..., max_length=200, description="Session created by connect or upload")
 
 
 class DBConnectPayload(BaseModel):
@@ -221,6 +228,17 @@ async def get_db_status(session_id: Optional[str] = Query(None, max_length=200))
             "table_count": 0,
         }
     return session_status(session)
+
+
+@app.post("/api/query")
+async def process_query(req: QueryRequest):
+    session = get_session_or_404(req.session_id)
+    try:
+        return await run_in_threadpool(QueryService().handle, session, req.question)
+    except LLMUnavailableError as exc:
+        api_error(503, "LLM_UNAVAILABLE", str(exc))
+    except Exception as exc:
+        api_error(500, "QUERY_FAILED", str(exc))
 
 
 @app.get("/api/schema")

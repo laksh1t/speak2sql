@@ -1,0 +1,20 @@
+from typing import Any, Dict, List, Optional, TypedDict
+
+
+class ValidationTraceStep(TypedDict):
+    step: str
+    status: str
+    detail: str
+
+
+class QueryState(TypedDict, total=False):
+    question: str
+    intent: str
+    intent_hints: Dict[str, Any]
+    schema_context: Dict[str, Any]
+    sql: str
+    execution_status: str
+    execution_error: Optional[str]
+    execution_note: Optional[str]
+    validation_trace: List[ValidationTraceStep]
+    latency_ms: float
