@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     INCLUDE_SAMPLE_VALUES: bool = Field(
         default=False, description="Sample column values during introspection (expensive)"
     )
+    EMBEDDING_MODEL_NAME: str = Field(
+        default="sentence-transformers/all-MiniLM-L6-v2", description="FastEmbed embedding model"
+    )
+    TOP_K: int = Field(default=3, description="Top-k tables retrieved")
     INTERNAL_TIMEOUT_MS: int = Field(
         default=30000, description="Statement timeout for internal metadata queries"
     )

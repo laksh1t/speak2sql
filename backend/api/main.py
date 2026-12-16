@@ -11,6 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from config import settings
 from db.executor import QueryExecutor
+from workflow.retriever import SchemaRetriever
 from workflow.schema_source import (
     FromDatabase,
     FromDDL,
@@ -168,10 +169,18 @@ async def connect_database(payload: DBConnectPayload):
     if not catalogue.tables:
         api_error(400, "NO_TABLES_FOUND", "No user tables were found in the database.")
 
+    try:
+        retriever = await run_in_threadpool(
+            SchemaRetriever, catalogue.tables, catalogue.relationships
+        )
+    except Exception as exc:
+        api_error(500, "EMBEDDING_FAILED", str(exc))
+
     session = session_store.create(
         mode="database",
         catalogue=catalogue.tables,
         relationships=catalogue.relationships,
+        retriever=retriever,
         executor=executor,
         metadata={
             "database": info.get("database"),
@@ -284,7 +293,8 @@ def _build_uploaded_catalogue(ddl: str, dialect: str):
     catalogue = source.build()
     if not catalogue.tables:
         raise SchemaParseError("No CREATE TABLE statements were found in the uploaded DDL.")
-    return catalogue
+    retriever = SchemaRetriever(catalogue.tables, catalogue.relationships)
+    return catalogue, retriever
 
 
 @app.post("/api/schema/upload")
@@ -301,7 +311,9 @@ async def upload_schema(request: Request):
         api_error(413, "DDL_TOO_LARGE", f"DDL exceeds {settings.MAX_DDL_BYTES} bytes.")
 
     try:
-        catalogue = await run_in_threadpool(_build_uploaded_catalogue, ddl, dialect)
+        catalogue, retriever = await run_in_threadpool(
+            _build_uploaded_catalogue, ddl, dialect
+        )
     except SchemaLimitError as exc:
         api_error(413, "DDL_TOO_LARGE", str(exc))
     except SchemaParseError as exc:
@@ -313,6 +325,7 @@ async def upload_schema(request: Request):
         mode="schema_only",
         catalogue=catalogue.tables,
         relationships=catalogue.relationships,
+        retriever=retriever,
         metadata={"dialect": dialect.lower()},
     )
     tables = list(catalogue.tables.keys())
