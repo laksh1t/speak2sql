@@ -48,6 +48,10 @@ class Settings(BaseSettings):
         default=30000, description="Statement timeout for internal metadata queries"
     )
     ROW_LIMIT: int = Field(default=100, description="Max rows returned")
+    MAX_ITERATIONS: int = Field(default=3, description="Max repair loop iterations")
+    MAX_DB_ERROR_CHARS: int = Field(
+        default=2000, description="Maximum length of the optional database error text"
+    )
 
     model_config = SettingsConfigDict(
         env_file=[str(BASE_DIR / ".env"), str(BASE_DIR.parent / ".env")],
