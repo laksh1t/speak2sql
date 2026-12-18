@@ -13,8 +13,13 @@ class QueryState(TypedDict, total=False):
     intent_hints: Dict[str, Any]
     schema_context: Dict[str, Any]
     sql: str
+    is_valid: bool
+    validation_errors: List[str]
     execution_status: str
     execution_error: Optional[str]
     execution_note: Optional[str]
+    rows: List[Dict[str, Any]]
+    columns: List[str]
+    row_count: int
     validation_trace: List[ValidationTraceStep]
     latency_ms: float

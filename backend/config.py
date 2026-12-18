@@ -43,9 +43,11 @@ class Settings(BaseSettings):
         default="sentence-transformers/all-MiniLM-L6-v2", description="FastEmbed embedding model"
     )
     TOP_K: int = Field(default=3, description="Top-k tables retrieved")
+    STATEMENT_TIMEOUT_MS: int = Field(default=5000, description="Statement timeout in ms")
     INTERNAL_TIMEOUT_MS: int = Field(
         default=30000, description="Statement timeout for internal metadata queries"
     )
+    ROW_LIMIT: int = Field(default=100, description="Max rows returned")
 
     model_config = SettingsConfigDict(
         env_file=[str(BASE_DIR / ".env"), str(BASE_DIR.parent / ".env")],
